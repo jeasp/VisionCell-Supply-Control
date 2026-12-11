@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Teaching.App": {
+      "commandName": "Project",
+      "commandLineArgs": "--prefer-simulation"
+    }
+  }
+}

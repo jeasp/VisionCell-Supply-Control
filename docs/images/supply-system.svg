@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="876" height="214" viewBox="0 0 876 214" role="img" aria-labelledby="title desc" lang="ko">
+  <title id="title">공급부 시스템 구조</title>
+  <desc id="desc">작업자 PC의 VisionCell 프로그램이 Raspberry Pi로 TCP 제어 명령을 보내면 USB 시리얼로 Arduino Uno에 전달되어 로봇팔 서보와 전동 실린더를 움직입니다. Raspberry Pi에 연결된 CAM1 카메라 영상은 HTTP로 PC에 돌아오고, 투입구 IR 센서는 Arduino가 읽습니다. 공급 기록은 PC에 먼저 저장한 뒤 중앙 서버로 보냅니다.</desc>
+  <style>
+    text { font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif; }
+    .box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.2; }
+    .name { fill: #1e293b; font-weight: 700; font-size: 18px; text-anchor: middle; }
+    .detail, .label { fill: #475569; font-size: 14px; text-anchor: middle; }
+    .arrow { fill: none; stroke: #64748b; stroke-width: 1.7; stroke-linejoin: round; }
+    .tip { fill: #64748b; }
+    @media (prefers-color-scheme: dark) {
+      .box { fill: #202d3b; stroke: #718396; }
+      .name { fill: #f2f6fb; }
+      .detail, .label { fill: #c6d3e1; }
+      .arrow { stroke: #a4b5c8; }
+      .tip { fill: #a4b5c8; }
+    }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="tip" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+  <g id="server" transform="translate(18 12)">
+    <rect class="box" width="140" height="62" rx="10"/>
+    <text class="name" x="70" y="27">중앙 서버</text>
+    <text class="detail" x="70" y="48">공급 기록·알람</text>
+  </g>
+  <g id="camera" transform="translate(278 12)">
+    <rect class="box" width="140" height="62" rx="10"/>
+    <text class="name" x="70" y="27">CAM1 카메라</text>
+    <text class="detail" x="70" y="48">작업대 촬영</text>
+  </g>
+  <g id="sensor" transform="translate(528 12)">
+    <rect class="box" width="130" height="62" rx="10"/>
+    <text class="name" x="65" y="27">IR 센서</text>
+    <text class="detail" x="65" y="48">투입구 감지</text>
+  </g>
+  <g id="pc" transform="translate(8 136)">
+    <rect class="box" width="160" height="62" rx="10"/>
+    <text class="name" x="80" y="27">작업자 PC</text>
+    <text class="detail" x="80" y="48">VisionCell (WPF)</text>
+  </g>
+  <g id="pi" transform="translate(268 136)">
+    <rect class="box" width="160" height="62" rx="10"/>
+    <text class="name" x="80" y="27">Raspberry Pi</text>
+    <text class="detail" x="80" y="48">제어·영상 중계</text>
+  </g>
+  <g id="arduino" transform="translate(528 136)">
+    <rect class="box" width="130" height="62" rx="10"/>
+    <text class="name" x="65" y="27">Arduino Uno</text>
+    <text class="detail" x="65" y="48">서보·실린더</text>
+  </g>
+  <g id="arm" transform="translate(728 136)">
+    <rect class="box" width="140" height="62" rx="10"/>
+    <text class="name" x="70" y="27">로봇팔</text>
+    <text class="detail" x="70" y="48">서보 6축·실린더</text>
+  </g>
+  <path id="pc-to-server" class="arrow" d="M88 136 V79" marker-end="url(#tip)"/>
+  <text class="label" x="112" y="112">HTTP</text>
+  <path id="camera-to-pi" class="arrow" d="M348 74 V131" marker-end="url(#tip)"/>
+  <text class="label" x="372" y="108">USB</text>
+  <path id="sensor-to-arduino" class="arrow" d="M593 74 V131" marker-end="url(#tip)"/>
+  <path id="pc-to-pi" class="arrow" d="M168 156 H263" marker-end="url(#tip)"/>
+  <text class="label" x="218" y="148">제어 TCP</text>
+  <path id="pi-to-pc" class="arrow" d="M268 180 H173" marker-end="url(#tip)"/>
+  <text class="label" x="218" y="207">영상 HTTP</text>
+  <path id="pi-to-arduino" class="arrow" d="M428 167 H523" marker-end="url(#tip)"/>
+  <text class="label" x="478" y="158">USB 시리얼</text>
+  <path id="arduino-to-arm" class="arrow" d="M658 167 H723" marker-end="url(#tip)"/>
+</svg>
