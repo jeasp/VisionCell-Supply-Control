@@ -1,0 +1,178 @@
+<UserControl x:Class="Teaching.App.SupplyMonitor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="#F6F8FC" Foreground="#101722">
+    <UserControl.Resources>
+        <Style x:Key="Panel" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="BorderBrush" Value="#C6D1E3"/>
+            <Setter Property="CornerRadius" Value="9"/>
+        </Style>
+        <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="25"/>
+        </Style>
+        <Style x:Key="Caption" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#495B70"/>
+        </Style>
+        <Style x:Key="Total" TargetType="TextBlock" BasedOn="{StaticResource Heading}">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#121518" Padding="20,0" Height="50">
+            <DockPanel>
+                <Button x:Name="Back" Content="←  돌아가기" DockPanel.Dock="Right" Foreground="White"
+                        Background="Transparent" BorderBrush="#626971" BorderThickness="1,0,0,0" Padding="15,0,0,0"
+                        VerticalAlignment="Center" FontSize="15" Click="Back_Click"/>
+                <TextBlock Text="VisionCell  |  CAM 1 · 공급" Foreground="White" FontSize="23" FontWeight="Bold"/>
+            </DockPanel>
+        </Border>
+        <Grid Margin="10">
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="9"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition Width="9"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Panel}" Padding="10">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="4,0,4,9">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Ellipse x:Name="LiveDot" Width="10" Height="10" Margin="0,0,6,0" Fill="#78899D"/>
+                            <TextBlock x:Name="LiveLabel" Text="연결 대기" FontSize="15" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock Text="실시간 공급 영상" Style="{StaticResource Heading}"/>
+                    </DockPanel>
+                    <Border Background="#172434" CornerRadius="6">
+                        <Grid Margin="2" ClipToBounds="True" AutomationProperties.Name="CAM1 전체 영상">
+                            <Viewbox Stretch="Uniform">
+                                <Grid x:Name="SensorPlane" MouseLeftButtonDown="SensorPlane_Click" ToolTip="기어를 클릭해 다음 집기 대상으로 선택" Width="640" Height="480" ClipToBounds="True">
+                                    <Image x:Name="FeedImage" Stretch="Fill" RenderOptions.BitmapScalingMode="Linear"/>
+                                    <Canvas IsHitTestVisible="False">
+                                        <Path x:Name="TargetFrame" Data="M 0,21 L 0,0 21,0 M 79,0 L 100,0 100,21 M 100,79 L 100,100 79,100 M 21,100 L 0,100 0,79"
+                                              Stretch="Fill" Stroke="#3984FF" StrokeThickness="3" Visibility="Collapsed"/>
+                                        <Border x:Name="TargetTag" Background="#135FD7" CornerRadius="3" Padding="6,2" Visibility="Collapsed">
+                                            <TextBlock x:Name="TargetLabel" Text="다음 집기" Foreground="White" FontSize="13" FontWeight="Bold"/>
+                                        </Border>
+                                    </Canvas>
+                                </Grid>
+                            </Viewbox>
+                            <TextBlock x:Name="NoFeed" Text="카메라 연결 대기" HorizontalAlignment="Center" Foreground="#D8E1ED" FontSize="16"/>
+                        </Grid>
+                    </Border>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Panel}" Padding="12,9,12,12">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" BorderBrush="#D7E0ED" BorderThickness="0,0,0,1" Padding="1,0,1,9">
+                        <DockPanel>
+                            <Button x:Name="Halt" DockPanel.Dock="Right" Content="정지" Foreground="#B52033" BorderBrush="#CD3342"
+                                    MinWidth="66" FontSize="13" Click="Halt_Click"/>
+                            <TextBlock Text="공급 로봇팔 1" FontSize="18" FontWeight="SemiBold"/>
+                        </DockPanel>
+                    </Border>
+                    <Button x:Name="SingleAction" DockPanel.Dock="Bottom" Content="1회 공급" Height="49" Margin="0,12,0,0"
+                            FontSize="14" Click="Single_Click">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="Background" Value="#145BD3"/><Setter Property="BorderBrush" Value="#145BD3"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Style.Triggers><Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Background" Value="#CBD1D9"/><Setter Property="BorderBrush" Value="#CBD1D9"/>
+                                    <Setter Property="Foreground" Value="#394252"/>
+                                </Trigger></Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <UniformGrid x:Name="RecoveryActions" DockPanel.Dock="Bottom" Rows="1" Visibility="Collapsed" Margin="0,10,0,0">
+                        <Button x:Name="RecoverAction" Content="정지 해제" Height="40" Click="Recover_Click"/>
+                        <Button x:Name="ResumeAction" Content="이어서 공급" Margin="6,0,0,0" Foreground="#1456B5" Click="Resume_Click"/>
+                    </UniformGrid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="1.8*" MinHeight="128"/>
+                                <RowDefinition Height="0.7*" MinHeight="60"/><RowDefinition Height="0.7*" MinHeight="52"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Margin="0,9,0,9">
+                                <Button x:Name="ContinuousAction" DockPanel.Dock="Right" Content="연속 공급 시작" FontSize="13" Foreground="#1456B5" Click="Continuous_Click"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="RunDot" Fill="#8795A9" Width="8" Height="8" Margin="1,0,7,0"/>
+                                    <TextBlock x:Name="RunState" Text="운전 대기" Style="{StaticResource Caption}"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Border Grid.Row="1" Background="#EAF1FC" CornerRadius="6" Padding="15,10">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="현재 동작" Foreground="#506681" FontSize="12"/>
+                                        <TextBlock x:Name="Phase" Text="대기 중" FontSize="25" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="ActionHint" FontSize="12" Margin="0,2,0,0" Foreground="#445871" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Border Grid.Row="1" BorderBrush="#CBD9ED" BorderThickness="0,1,0,0" Padding="0,7,0,0" Margin="0,6,0,0">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Left" Margin="0,0,8,0">
+                                                <TextBlock Text="집기 대상 좌표" FontWeight="Medium"/>
+                                                <TextBlock Text="CAM 1 기준" FontSize="11" Foreground="#637890"/>
+                                            </StackPanel>
+                                            <Button x:Name="CancelPriority" DockPanel.Dock="Right" Content="선택 취소"
+                                                    FontSize="12" MinWidth="60" Padding="5,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                    Visibility="Collapsed" ToolTip="기준점에 가까운 기어부터 집도록 되돌리기" Click="CancelPriority_Click"/>
+                                            <TextBlock x:Name="Coordinates" HorizontalAlignment="Right" FontSize="17">
+                                                <Run x:Name="AxisX" FontSize="12" Foreground="#5576A2"/><Run x:Name="ValueX"/><Run x:Name="AxisY" FontSize="12" Foreground="#5576A2"/><Run x:Name="ValueY"/><Run x:Name="PixelUnit" FontSize="11" Foreground="#637890"/>
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <Grid Grid.Row="2" Margin="2,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                <TextBlock Text="투입구" Style="{StaticResource Caption}"/>
+                                <TextBlock x:Name="SensorStatus" Grid.Column="1" HorizontalAlignment="Right" FontSize="14"/>
+                                <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="#E0E6EF" BorderThickness="0,1,0,0"/>
+                                <TextBlock Grid.Row="1" Text="실린더" Style="{StaticResource Caption}"/>
+                                <TextBlock x:Name="CylinderStatus" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" FontSize="14"/>
+                            </Grid>
+                            <Border Grid.Row="3" BorderBrush="#D7E0ED" BorderThickness="0,1,0,0" Padding="2,5">
+                                <UniformGrid Rows="1" VerticalAlignment="Center">
+                                    <StackPanel><TextBlock Text="작업대 남음" Style="{StaticResource Caption}"/><TextBlock x:Name="Remaining" Text="—" TextWrapping="Wrap" ToolTip="최근 확인한 작업대 영상 기준" Style="{StaticResource Total}"/></StackPanel>
+                                    <Border BorderThickness="1,0,0,0" BorderBrush="#D7E0ED" Padding="15,0,0,0">
+                                        <StackPanel><TextBlock Text="공급 완료" Style="{StaticResource Caption}"/><TextBlock x:Name="Completed" Text="—" Style="{StaticResource Total}"/></StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                            </Border>
+                        </Grid>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+            <Border Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource Panel}" Padding="15,8" MinHeight="52">
+                <DockPanel>
+                    <Button x:Name="HistoryToggle" DockPanel.Dock="Right" Content="전체 기록 ›" Foreground="#145AD4" BorderThickness="0"
+                            FontSize="15" Click="History_Click"/>
+                    <TextBlock DockPanel.Dock="Left" Text="마지막 공급 기록" Style="{StaticResource Heading}" FontSize="19"/>
+                    <Border DockPanel.Dock="Left" Width="1" Height="21" Background="#D0D9E7" Margin="15,0"/>
+                    <TextBlock x:Name="RecentSupply" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+            </Border>
+            <Border x:Name="HistoryDrawer" Visibility="Collapsed" VerticalAlignment="Bottom" Margin="10" MaxHeight="218"
+                    Background="#FCFDFF" Style="{StaticResource Panel}" Padding="12,8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="전체 공급 기록" FontSize="16" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <Grid>
+                        <DataGrid x:Name="HistoryTable" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                                  CanUserSortColumns="False" CanUserReorderColumns="False" HeadersVisibility="Column"
+                                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" BorderThickness="0"
+                                  MinHeight="62" RowHeight="24" ColumnHeaderHeight="24" Background="White">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="시간" Binding="{Binding TimeText}" Width="125"/>
+                                <DataGridTextColumn Header="운전" Binding="{Binding Mode}" Width="61"/>
+                                <DataGridTextColumn Header="내용" Binding="{Binding Message}" Width="*"/>
+                                <DataGridTextColumn Header="소요" Binding="{Binding DurationText}" Width="64"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock x:Name="EmptyHistory" HorizontalAlignment="Center" Margin="0,24,0,0" Foreground="#576B84" IsHitTestVisible="False"/>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

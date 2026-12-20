@@ -1,0 +1,91 @@
+<Window x:Class="Teaching.App.CameraCalibrationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="카메라 보정" Width="1260" Height="820"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <Style x:Key="Guide" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedInk}"/>
+            <Setter Property="Margin" Value="0,6,0,8"/>
+        </Style>
+        <Style x:Key="Reading" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,6,0,6"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,12">
+            <TextBlock x:Name="SourceState" Text="카메라 연결 대기" DockPanel.Dock="Right"
+                       Foreground="{StaticResource MutedInk}" Margin="8,0,0,0"/>
+            <TextBlock Text="카메라 보정" FontSize="24" FontWeight="Bold"/>
+        </DockPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.9*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*" MaxWidth="414"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="PreviewTitle" Text="실시간 원본 영상" Style="{StaticResource SectionTitle}"
+                               Margin="0,0,0,9"/>
+                    <Border Grid.Row="1" Background="{StaticResource Video}" CornerRadius="4" ClipToBounds="True">
+                        <Grid>
+                            <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Grid x:Name="SensorPlane" Width="640" Height="480" ClipToBounds="True">
+                                    <Image x:Name="PreviewImage" Stretch="Fill"/>
+                                    <Canvas x:Name="Markers" IsHitTestVisible="False"/>
+                                </Grid>
+                            </Viewbox>
+                            <TextBlock x:Name="NoFeed" Text="카메라 연결 대기" TextAlignment="Center"
+                                       TextWrapping="Wrap" Margin="16" Foreground="{StaticResource VideoText}"
+                                       FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <TextBlock Grid.Row="2" x:Name="Legend" Margin="0,9,0,0" TextWrapping="Wrap"
+                               Foreground="{StaticResource MutedInk}"/>
+                </Grid>
+            </Border>
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}" Padding="14,11">
+                        <StackPanel>
+                            <TextBlock Text="1. 스티커 기준점" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Style="{StaticResource Guide}" Text="고정된 작업면에 빨강 또는 주황 스티커를 붙이세요. 안내 십자선과 실제 검출 중심을 확인한 뒤 저장하세요."/>
+                            <TextBlock Foreground="{StaticResource MutedInk}" TextWrapping="Wrap"
+                                       Text="640 × 480 기준 · A(80, 60)　B(560, 60)&#10;C(560, 420)　D(80, 420)"/>
+                            <TextBlock x:Name="StickerStatus" Style="{StaticResource Reading}" Text="스티커 검출 대기"/>
+                            <WrapPanel>
+                                <Button x:Name="SaveButton" Content="기준점 저장" Click="Save_Click" Style="{StaticResource PrimaryButton}" Margin="0,2,5,2"/>
+                                <Button x:Name="ReregisterButton" Content="기준점 다시 등록" Click="Reregister_Click" Margin="0,2,0,2"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Padding="14,11" Margin="0,8,0,0">
+                        <StackPanel>
+                            <TextBlock Text="2. 카메라 이동 검증" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Style="{StaticResource Guide}" Text="흰색 기어 한 개를 고정하고 이동 전 위치를 기록하세요. 기어와 스티커는 그대로 둔 채 카메라만 조금 움직인 뒤 다시 측정하세요."/>
+                            <TextBlock x:Name="GearStatus" Style="{StaticResource Reading}" Text="기준점 저장 대기"/>
+                            <WrapPanel>
+                                <Button x:Name="BaselineButton" Content="이동 전 기록" Click="Baseline_Click" Margin="0,2,5,2"/>
+                                <Button x:Name="CompareButton" Content="이동 후 측정" Click="Compare_Click" Style="{StaticResource PrimaryButton}" Margin="0,2,0,2"/>
+                            </WrapPanel>
+                            <TextBlock x:Name="Measurement" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Foreground="{StaticResource Teal}" FontWeight="SemiBold" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+        <DockPanel Grid.Row="2" Margin="0,10,0,0">
+            <Button DockPanel.Dock="Right" Content="닫기" MinWidth="66" Margin="8,0,0,0" IsCancel="True" Click="Close_Click"/>
+            <TextBlock x:Name="Feedback" TextWrapping="Wrap"/>
+        </DockPanel>
+    </Grid>
+</Window>

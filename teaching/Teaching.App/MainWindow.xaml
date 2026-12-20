@@ -1,0 +1,546 @@
+<Window x:Class="Teaching.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Teaching.App"
+        Title="로봇팔 티칭" Width="1250" Height="810" MinWidth="950" MinHeight="565"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized"
+        Language="ko-KR" FontFamily="{StaticResource UiFont}" FontSize="13"
+        Background="{StaticResource Workspace}" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Closing="Window_Closing" Loaded="Window_Loaded" PreviewKeyDown="Window_PreviewKeyDown"
+        PreviewKeyUp="Window_PreviewKeyUp" PreviewMouseLeftButtonDown="Window_PreviewMouseLeftButtonDown"
+        Deactivated="Window_Deactivated" Activated="Window_Activated" StateChanged="Window_StateChanged"
+        PreviewGotKeyboardFocus="Window_PreviewGotKeyboardFocus">
+    <Grid x:Name="WorkspaceRoot" Background="{StaticResource Workspace}" UseLayoutRounding="True" SnapsToDevicePixels="True"
+          TextElement.FontFamily="{StaticResource UiFont}" TextElement.FontSize="13"
+          TextElement.Foreground="{StaticResource Ink}" Language="ko-KR">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="51" />
+            <RowDefinition Height="25" />
+        </Grid.RowDefinitions>
+
+        <Border x:Name="TeachingToolbar" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+            <Grid Margin="14,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TabControl x:Name="WorkspaceTabs" VerticalAlignment="Center" Margin="0,0,3,0" SelectedIndex="0"
+                            AutomationProperties.Name="작업 화면" SelectionChanged="WorkspaceTab_Changed">
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="TabControl"><TabPanel IsItemsHost="True" /></ControlTemplate>
+                    </TabControl.Template>
+                    <TabControl.ItemContainerStyle>
+                        <Style TargetType="TabItem">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TabItem">
+                                        <Border x:Name="Line" Padding="7,5" BorderThickness="0,0,0,2" BorderBrush="Transparent">
+                                            <ContentPresenter ContentSource="Header" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Line" Property="BorderBrush" Value="#145AD4" />
+                                                <Setter Property="Foreground" Value="#144999" />
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="Line" Property="Background" Value="#E7F0FF" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </TabControl.ItemContainerStyle>
+                    <TabItem Header="로봇팔 티칭" FontWeight="SemiBold" FontSize="18" />
+                    <TabItem Header="공급부 모니터링" FontWeight="SemiBold" FontSize="14" />
+                </TabControl>
+                <Button x:Name="CameraCalibrationButton" Content="카메라 보정" Click="CameraCalibration_Click"
+                        ToolTip="CAM1 작업대 스티커 기준점을 등록하고 영상 정렬을 확인합니다."
+                        Padding="7,5" Margin="0,0,6,0" BorderThickness="0" Background="Transparent" FontWeight="SemiBold" />
+                </StackPanel>
+                <Menu x:Name="FileMenu" Grid.Column="1" VerticalAlignment="Center" Background="Transparent" Padding="0" Margin="0,0,12,0">
+                    <MenuItem Header="파일" Padding="7,7">
+                        <MenuItem Header="새 작업" Click="NewProject_Click" />
+                        <MenuItem Header="열기…" InputGestureText="Ctrl+O" Click="OpenProject_Click" />
+                        <MenuItem Header="저장" InputGestureText="Ctrl+S" Click="SaveProject_Click" />
+                        <MenuItem Header="다른 이름으로 저장…" InputGestureText="Ctrl+Shift+S" Click="SaveProjectAs_Click" />
+                        <Separator />
+                        <MenuItem Header="저장 좌표에 카메라 연결…" Click="LinkSavedCameraProfile_Click" />
+                        <Separator />
+                        <MenuItem Header="백업 열기…" Click="OpenBackup_Click" />
+                        <MenuItem x:Name="RecoveryMenuItem" Header="자동 복구 열기" Click="RecoverProject_Click" />
+                    </MenuItem>
+                </Menu>
+                <TextBlock x:Name="ProjectNameText" Grid.Column="2" Style="{StaticResource MutedText}"
+                           Text="제목 없는 작업" Margin="0,0,12,0" />
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox x:Name="ConnectionModeBox" Width="126" AutomationProperties.Name="연결 모드"
+                              SelectedIndex="0" SelectionChanged="ConnectionMode_Changed">
+                        <ComboBoxItem Content="실제 장비" />
+                        <ComboBoxItem Content="시뮬레이션" />
+                    </ComboBox>
+                    <Button x:Name="ConnectButton" MinWidth="64" Content="연결" Margin="6,0,0,0" Click="Connect_Click" />
+                    <Button x:Name="DisconnectButton" MinWidth="64" Content="연결 해제" Margin="6,0,0,0"
+                            Visibility="Collapsed" Click="Disconnect_Click" />
+                    <Button x:Name="SettingsButton" Content="연결 설정" Margin="6,0,0,0" Click="Settings_Click" />
+                    <Button x:Name="LogButton" Content="로그" Margin="6,0,0,0" Click="Log_Click" />
+                    <Button x:Name="HelpButton" Content="도움말" Margin="6,0,0,0" Click="Help_Click" />
+                    <Border x:Name="LinkBadge" Margin="9,0,0,0" MinWidth="148" Padding="8,2"
+                            Background="{StaticResource Subtle}" CornerRadius="5">
+                        <StackPanel>
+                            <TextBlock x:Name="LinkStateText" Text="연결 안 됨" FontWeight="SemiBold"
+                                       Foreground="{StaticResource MutedInk}" HorizontalAlignment="Center" />
+                            <TextBlock x:Name="HardwareStateText" Style="{StaticResource MutedText}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid x:Name="TeachingWorkspace" Grid.Row="1" Margin="14,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2.2*" MinHeight="288" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="*" MinHeight="94" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.25*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="1*" MinWidth="386" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="CameraCard" Style="{StaticResource Card}">
+                <Grid Margin="10,4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="CameraTitle" Text="카메라" Style="{StaticResource SectionTitle}" Margin="2,0,9,0" />
+                        <TextBlock x:Name="CameraStateText" Grid.Column="1" Text="연결 대기" Style="{StaticResource MutedText}" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox x:Name="TeachingGuideToggle" Content="스티커·티칭점" VerticalAlignment="Center" Margin="0,0,8,0"
+                                      Checked="TeachingGuide_Changed" Unchecked="TeachingGuide_Changed"
+                                      ToolTip="스티커 중심 A–D와 저장한 티칭점을 표시합니다. 수동 티칭에서 점을 클릭하면 그 위치를 삭제할 수 있습니다." />
+                            <Button x:Name="FreezeButton" Content="화면 고정" Click="Freeze_Click"
+                                    ToolTip="표시된 프레임을 고정합니다." />
+                            <Button x:Name="DetectButton" Content="원 검출" Click="Detect_Click" Margin="5,0,0,0"
+                                    ToolTip="고정 화면에서 반지름과 영역 설정에 맞는 원을 찾습니다." />
+                            <Button x:Name="VisionSettingsButton" Content="검출 설정" Click="VisionSettings_Click" Margin="5,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <Border Grid.Row="1" Margin="0,5,0,0" Background="{StaticResource Video}" CornerRadius="5">
+                        <Grid x:Name="VideoViewport" ClipToBounds="True" Background="Transparent"
+                              MouseLeftButtonDown="VideoViewport_Click" SizeChanged="VideoViewport_SizeChanged"
+                              AutomationProperties.Name="카메라 영상">
+                            <Image x:Name="CameraImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="Linear" />
+                            <Canvas x:Name="VideoOverlay" IsHitTestVisible="False" ClipToBounds="True" />
+                            <Canvas x:Name="TeachingGuideLayer" IsHitTestVisible="False" ClipToBounds="True" />
+                            <Canvas x:Name="SavedGearGuideLayer" IsHitTestVisible="False" ClipToBounds="True" />
+                            <Border x:Name="TeachingGuideKey" Visibility="Collapsed" IsHitTestVisible="False"
+                                    VerticalAlignment="Top" HorizontalAlignment="Center" Margin="3" Padding="5,1"
+                                    CornerRadius="3" Background="#DF142235">
+                                <TextBlock x:Name="TeachingGuideLegend" Foreground="White" FontSize="11" TextWrapping="Wrap"/>
+                            </Border>
+                            <StackPanel x:Name="CameraPlaceholder" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        IsHitTestVisible="False">
+                                <Viewbox Width="38" Height="33" Margin="0,0,0,9">
+                                    <Grid Width="38" Height="33">
+                                        <Border Width="37" Height="24" BorderThickness="1.5" CornerRadius="4"
+                                                BorderBrush="{StaticResource VideoMuted}" VerticalAlignment="Bottom" />
+                                        <Border Width="12" Height="5" BorderThickness="1.5,1.5,1.5,0" CornerRadius="2,2,0,0"
+                                                BorderBrush="{StaticResource VideoMuted}" VerticalAlignment="Top" Margin="0,4,0,0" />
+                                        <Ellipse Width="11" Height="11" StrokeThickness="1.5" Stroke="{StaticResource VideoMuted}"
+                                                 VerticalAlignment="Bottom" Margin="0,0,0,7" />
+                                    </Grid>
+                                </Viewbox>
+                                <TextBlock x:Name="CameraPlaceholderTitle" Text="카메라 연결 대기"
+                                           Foreground="{StaticResource VideoText}" FontSize="15" FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" />
+                                <TextBlock x:Name="CameraPlaceholderDetail" Text="상단의 연결 버튼으로 영상을 불러옵니다."
+                                           Foreground="{StaticResource VideoMuted}" FontSize="12" Margin="0,4,0,0"
+                                           TextAlignment="Center" TextWrapping="Wrap" MaxWidth="340" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <DockPanel Grid.Row="2" Margin="2,0">
+                        <CheckBox x:Name="AutoMatchBox" Content="자동 매칭" Margin="0,0,9,0" VerticalAlignment="Center"
+                                  Checked="AutoMatch_Changed" Unchecked="AutoMatch_Changed"
+                                  ToolTip="현재 영상에서 집을 위치를 찾습니다." />
+                        <Button x:Name="AddGearButton" DockPanel.Dock="Right" Content="위치 추가" Margin="5,0,0,0"
+                                VerticalAlignment="Center" Click="AddGear_Click" />
+                        <Button x:Name="CylinderBackButton" DockPanel.Dock="Right" Content="실린더 후진 (누르는 동안)"
+                                Margin="4,0,0,0" VerticalAlignment="Center" ToolTip="실린더를 보면서 마우스로 누르세요. 손을 떼면 멈춥니다."
+                                PreviewMouseLeftButtonDown="CylinderBack_Down" PreviewMouseLeftButtonUp="CylinderBack_Release"
+                                MouseLeave="CylinderBack_Release" LostMouseCapture="CylinderBack_Release" />
+                        <ComboBox x:Name="CircleChoices" DockPanel.Dock="Right" Width="108" VerticalAlignment="Center"
+                                  SelectionChanged="CircleChoice_Changed" AutomationProperties.Name="검출된 기어 후보"
+                                  Visibility="Collapsed" />
+                        <Grid>
+                            <StackPanel x:Name="ManualCenterPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="기어 중심" FontWeight="SemiBold" Margin="0,0,7,0" />
+                                <TextBlock x:Name="CoordinateText" Text="선택 안 됨" Style="{StaticResource MutedText}" />
+                            </StackPanel>
+                            <TextBlock x:Name="AutoMatchSummary" Style="{StaticResource MutedText}" MaxHeight="19"
+                                       TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
+                        </Grid>
+                    </DockPanel>
+                    <DockPanel Grid.Row="3" Margin="2,1,0,0">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4">
+                                <Menu Background="Transparent" Padding="0" VerticalAlignment="Center">
+                                    <MenuItem x:Name="SupplySettingsMenu" Header="시험 설정 ▾" Padding="7,3">
+                                        <MenuItem x:Name="CylinderTrialBox" Header="보간 시험 후 실린더 연동" IsCheckable="True" Click="CylinderEnable_Click" />
+                                        <MenuItem x:Name="NearestModeBox" Header="기준점에 가까운 기어 미리보기" IsCheckable="True" Click="NearestMode_Click" />
+                                        <Separator />
+                                        <MenuItem Header="CAM1 팔 기준 · (529, 105) / 640×480" IsEnabled="False" />
+                                        <MenuItem Header="D8 RPWM · D12 LPWM · D11 양쪽 EN · D13 센서" IsEnabled="False" />
+                                        <MenuItem Header="초기 자세 복귀 후 투입구 감지 시 1회 왕복" IsEnabled="False" />
+                                    </MenuItem>
+                                </Menu>
+                            </Border>
+                            <Button x:Name="SupplyHistoryButton" Content="이력" Margin="4,0,0,0" Click="SupplyHistory_Click"
+                                    ToolTip="위치별 공급 기록을 봅니다." />
+                        </StackPanel>
+                        <WrapPanel VerticalAlignment="Center">
+                            <Button x:Name="SingleSupplyButton" Content="1회 공급" Click="NearestSingle_Click" />
+                            <Button x:Name="ContinuousSupplyButton" Content="연속 보간시험" Margin="4,0,0,0" Click="NearestBatch_Click" />
+                            <Button x:Name="FinishGearButton" Content="이번 기어까지만" Margin="4,0,0,0" Click="FinishGear_Click" Visibility="Collapsed" />
+                            <Button x:Name="ResumeSupplyButton" Content="이어서 공급" Margin="4,0,0,0" Click="ResumeSupply_Click" Visibility="Collapsed" />
+                            <Button x:Name="ManualCylinderButton" Content="실린더 수동 왕복" Margin="4,0,0,0" Click="ManualCylinder_Click" ToolTipService.ShowOnDisabled="True" />
+                        </WrapPanel>
+                    </DockPanel>
+                    <TextBlock x:Name="SupplyStatusText" Grid.Row="4" Margin="2,1,0,0" Style="{StaticResource MutedText}"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                </Grid>
+            </Border>
+
+            <Border x:Name="MotorCard" Grid.Column="2" Style="{StaticResource Card}"
+                    Focusable="True" KeyboardNavigation.IsTabStop="False">
+                <Grid Margin="10,7">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="28" />
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="29" />
+                    </Grid.RowDefinitions>
+                    <DockPanel LastChildFill="True">
+                        <StackPanel x:Name="JogModeSelector" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <RadioButton x:Name="StepModeButton" Content="단계 조절" GroupName="JogMode"
+                                         Width="77" Style="{StaticResource Segment}" Checked="JogMode_Changed"
+                                         ToolTip="모터를 선택한 뒤 ↑ / ↓를 한 번 누르거나 해당 모터의 − / +를 누릅니다." />
+                            <RadioButton x:Name="HoldModeButton" Content="연속 조그" GroupName="JogMode" Margin="3,0,0,0" IsChecked="True"
+                                         Width="77" Style="{StaticResource Segment}" Checked="JogMode_Changed"
+                                         ToolTip="↑ / ↓를 짧게 누르면 1µs, 약 0.25초 이상 누르면 연속 조그합니다. − / +는 누르는 동안 조그합니다." />
+                        </StackPanel>
+                        <TextBlock Text="모터 조절" Style="{StaticResource SectionTitle}" Margin="2,0,0,0" />
+                    </DockPanel>
+                    <Grid Grid.Row="1" Margin="2,0,0,0">
+                        <StackPanel x:Name="StepSelector" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Visibility="Collapsed">
+                            <TextBlock Text="이동 폭 (µs)" Style="{StaticResource MutedText}" Margin="0,0,6,0" />
+                            <RadioButton x:Name="OneStepButton" Content="1" GroupName="StepSize" Width="42"
+                                         IsChecked="True" Style="{StaticResource Segment}" />
+                            <RadioButton x:Name="FiveStepButton" Content="5" GroupName="StepSize" Width="42"
+                                         Margin="3,0,0,0" Style="{StaticResource Segment}" />
+                            <RadioButton x:Name="TenStepButton" Content="10" GroupName="StepSize" Width="42"
+                                         Margin="3,0,0,0" Style="{StaticResource Segment}" />
+                            <RadioButton x:Name="TwentyStepButton" Content="20" GroupName="StepSize" Width="42"
+                                         Margin="3,0,0,0" Style="{StaticResource Segment}" />
+                        </StackPanel>
+                        <StackPanel x:Name="SpeedSelector" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="속도 (µs/s)" Style="{StaticResource MutedText}" Margin="0,0,6,0" />
+                            <RadioButton x:Name="SlowSpeedButton" Content="느림 20" GroupName="HoldSpeed" Width="70"
+                                         IsChecked="True" Style="{StaticResource Segment}" Checked="JogSpeed_Changed" />
+                            <RadioButton x:Name="NormalSpeedButton" Content="보통 60" GroupName="HoldSpeed" Width="70"
+                                         Margin="3,0,0,0" Style="{StaticResource Segment}" Checked="JogSpeed_Changed" />
+                            <RadioButton x:Name="FastSpeedButton" Content="빠름 120" GroupName="HoldSpeed" Width="76"
+                                         Margin="3,0,0,0" Style="{StaticResource Segment}" Checked="JogSpeed_Changed" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Grid.Row="2" Margin="2,0,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="106" />
+                            <ColumnDefinition Width="112" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="모터" Style="{StaticResource MutedText}" />
+                        <TextBlock Grid.Column="1" Text="명령 펄스 (µs)" Style="{StaticResource MutedText}" HorizontalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="펄스 조절" Style="{StaticResource MutedText}" HorizontalAlignment="Center" />
+                    </Grid>
+                    <ItemsControl x:Name="MotorRows" Grid.Row="3">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="6" Columns="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="MotorRowFrame" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" CornerRadius="3">
+                                    <Grid Margin="2,0,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="106" />
+                                            <ColumnDefinition Width="112" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.ColumnSpan="2" Padding="5,0" MinHeight="25" BorderThickness="0"
+                                                HorizontalContentAlignment="Left" Background="Transparent"
+                                                ToolTip="{Binding Label}" AutomationProperties.Name="{Binding SelectName}" Click="SelectMotor_Click">
+                                            <TextBlock Text="{Binding Label}" MaxWidth="140" TextTrimming="CharacterEllipsis" />
+                                        </Button>
+                                        <TextBlock Grid.Column="1" Text="{Binding Pulse}" FontFamily="{StaticResource UiFont}"
+                                                   FontWeight="SemiBold" HorizontalAlignment="Center" IsHitTestVisible="False" />
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Button Content="−" Tag="-1" Width="49" MinHeight="25" Padding="0" FontSize="17"
+                                                    IsEnabled="{Binding CanJog}" AutomationProperties.Name="{Binding MinusName}"
+                                                    ToolTip="{Binding MinusName}" Click="JogStep_Click"
+                                                    PreviewMouseLeftButtonDown="JogButton_PreviewMouseLeftButtonDown"
+                                                    PreviewMouseLeftButtonUp="JogButton_PreviewMouseLeftButtonUp"
+                                                    MouseLeave="JogButton_MouseLeave" LostMouseCapture="JogButton_LostMouseCapture" />
+                                            <Button Content="+" Tag="1" Width="49" MinHeight="25" Padding="0" FontSize="17" Margin="5,0,0,0"
+                                                    IsEnabled="{Binding CanJog}" AutomationProperties.Name="{Binding PlusName}"
+                                                    ToolTip="{Binding PlusName}" Click="JogStep_Click"
+                                                    PreviewMouseLeftButtonDown="JogButton_PreviewMouseLeftButtonDown"
+                                                    PreviewMouseLeftButtonUp="JogButton_PreviewMouseLeftButtonUp"
+                                                    MouseLeave="JogButton_MouseLeave" LostMouseCapture="JogButton_LostMouseCapture" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Selected}" Value="True">
+                                        <Setter TargetName="MotorRowFrame" Property="Background" Value="{StaticResource Selected}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid Grid.Row="4" Margin="2,3,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="MotorHintText" Text="장비에 명령한 펄스 폭입니다." Style="{StaticResource MutedText}"
+                                   Margin="0,0,5,0" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="InitButton" Content="초기 자세" Click="Initialize_Click"
+                                MinHeight="25" VerticalAlignment="Center"
+                                ToolTip="설정한 모터별 초기 펄스를 명령합니다." />
+                        <Button x:Name="GripperOpenButton" Content="집게 열기" Click="GripperOpen_Click"
+                                MinHeight="25" Margin="5,0,0,0" />
+                        <Button x:Name="GripperCloseButton" Content="집게 닫기" Click="GripperClose_Click"
+                                MinHeight="25" Margin="5,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border x:Name="PoseCard" Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource Card}"
+                    PreviewKeyDown="PoseCard_PreviewKeyDown">
+                <Border.CommandBindings>
+                    <CommandBinding Command="ApplicationCommands.Paste" CanExecute="PastePose_CanExecute" Executed="PastePose_Executed"/>
+                </Border.CommandBindings>
+                <Border.InputBindings>
+                    <KeyBinding Key="V" Modifiers="Control" Command="ApplicationCommands.Paste"/>
+                </Border.InputBindings>
+                <Grid Margin="10,5,10,7">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="32" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Viewbox HorizontalAlignment="Left" VerticalAlignment="Center" StretchDirection="DownOnly">
+                      <StackPanel Orientation="Horizontal">
+                        <StackPanel.Resources>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="Padding" Value="5,3" />
+                            </Style>
+                        </StackPanel.Resources>
+                        <TextBlock Text="자세" Style="{StaticResource SectionTitle}" Margin="2,0,11,0" />
+                        <StackPanel x:Name="ListModePanel" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="PoseViewBox" Width="112" SelectedIndex="0" SelectionChanged="ListMode_Changed"
+                                      AutomationProperties.Name="자세 보기">
+                                <ComboBoxItem Content="순서 기록" />
+                                <ComboBoxItem Content="저장한 집기" />
+                                <ComboBoxItem Content="저장한 경유" />
+                                <ComboBoxItem Content="저장한 내려놓기" />
+                                <ComboBoxItem Content="공통 내려놓기" />
+                                <ComboBoxItem Content="공통 경유" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,6,0">
+                            <ComboBox x:Name="GearSelector" Width="102" DisplayMemberPath="Name" AutomationProperties.Name="기어 위치"
+                                      SelectionChanged="GearSelector_Changed" ToolTip="집기 동작을 편집할 기어 위치를 선택합니다." />
+                            <Button x:Name="EditGearButton" Content="위치 편집" Margin="5,0,0,0" Click="EditGear_Click"
+                                    ToolTip="선택한 위치의 이름이나 중심 좌표를 바꾸거나 위치를 삭제합니다." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="EditPoseButton" Content="이름·시간" Click="EditPose_Click" />
+                            <Button x:Name="BulkTimingButton" Content="시간 일괄 변경" Click="BulkTiming_Click" Margin="5,0,0,0" />
+                            <Button x:Name="BulkPulseButton" Content="펄스 일괄 변경" Click="BulkPulse_Click" Margin="5,0,0,0"
+                                    ToolTip="저장 펄스를 지정한 값으로 바꾸거나 각 자세의 M3 값에 보정량을 더하거나 뺍니다." />
+                            <Button x:Name="MotorOrderButton" Content="모터 실행 순서" Click="EditMotorOrder_Click" Margin="5,0,0,0" />
+                            <Button x:Name="BulkMotorOrderButton" Content="모터 순서 일괄 변경" Click="BulkMotorOrder_Click" Margin="5,0,0,0"
+                                    ToolTip="같은 이름의 자세에 모터 그룹과 실행 순서를 함께 적용합니다." />
+                            <Button x:Name="RecordSharedButton" Content="공통 자세 추가" Click="RecordShared_Click" Margin="5,0,0,0"
+                                    Visibility="Collapsed" ToolTip="보고 있는 공통 목록에 현재 명령 펄스를 추가합니다." />
+                            <Button x:Name="SaveSequenceButton" Content="저장" Click="SaveProject_Click" Margin="5,0,0,0"
+                                    ToolTip="기록한 순서를 집기·경유·내려놓기로 나누고 파일을 저장합니다." />
+                            <Button x:Name="OverwriteButton" Content="덮어쓰기" Click="Overwrite_Click" Margin="5,0,0,0"
+                                    ToolTip="선택 자세의 명령 펄스를 현재 장비 상태로 바꿉니다." />
+                            <Button x:Name="MoveUpButton" Content="↑ 위" Click="MoveUp_Click" Margin="5,0,0,0" />
+                            <Button x:Name="MoveDownButton" Content="↓ 아래" Click="MoveDown_Click" Margin="5,0,0,0" />
+                            <Button x:Name="DeletePoseButton" Content="삭제" Click="DeletePose_Click" Margin="5,0,0,0" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Viewbox>
+                    <Grid Grid.Row="1" Margin="0,2,0,0">
+                        <DataGrid x:Name="PoseGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                                  SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="{StaticResource Line}" RowBackground="{StaticResource Surface}"
+                                  Background="{StaticResource Surface}"
+                                  AlternatingRowBackground="{StaticResource Subtle}" BorderBrush="{StaticResource Line}"
+                                  BorderThickness="1" ColumnHeaderHeight="24" RowHeight="27" CanUserAddRows="False"
+                                  CanUserDeleteRows="False" CanUserResizeRows="False" CanUserReorderColumns="False"
+                                  CanUserSortColumns="False" EnableRowVirtualization="True"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  AutomationProperties.Name="저장된 자세 목록" SelectionChanged="PoseGrid_SelectionChanged"
+                                  PreviewKeyDown="PoseGrid_PreviewKeyDown"
+                                  PreviewMouseDown="PoseGrid_PreviewMouseDown"
+                                  PreviewMouseDoubleClick="PoseGrid_PreviewMouseDoubleClick">
+                            <DataGrid.ContextMenu>
+                                <ContextMenu Opened="PoseClipboardMenu_Opened">
+                                    <MenuItem Header="자세 복사" InputGestureText="Ctrl+C" Click="CopyPose_Click" />
+                                    <MenuItem Header="자세 붙여넣기" InputGestureText="Ctrl+V" Click="PastePose_Click" />
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow">
+                                    <Setter Property="ToolTip" Value="{Binding Section}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Running}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource SimFill}" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding Marker}" Width="42" ElementStyle="{StaticResource PoseCellText}" />
+                                <DataGridTextColumn Header="자세 이름" Binding="{Binding Name}" Width="1.6*" MinWidth="105"
+                                                    ElementStyle="{StaticResource PoseCellText}" />
+                                <DataGridTextColumn Header="모터 실행 순서" Binding="{Binding MotorOrder}" Width="2*" MinWidth="126"
+                                                    ElementStyle="{StaticResource PoseCellText}" />
+                                <DataGridTextColumn Header="M1 (µs)" Binding="{Binding M1}" Width="*" MinWidth="65" ElementStyle="{StaticResource PoseCellText}" />
+                                <DataGridTextColumn Header="M2 (µs)" Binding="{Binding M2}" Width="*" MinWidth="65" ElementStyle="{StaticResource PoseCellText}" />
+                                <DataGridTextColumn Header="M3 (µs)" Binding="{Binding M3}" Width="*" MinWidth="65" ElementStyle="{StaticResource PoseCellText}" />
+                                <DataGridTextColumn Header="M4 (µs)" Binding="{Binding M4}" Width="*" MinWidth="65" ElementStyle="{StaticResource PoseCellText}" />
+                                <DataGridTextColumn Header="M5 (µs)" Binding="{Binding M5}" Width="*" MinWidth="65" ElementStyle="{StaticResource PoseCellText}" />
+                                <DataGridTextColumn Header="M6 (µs)" Binding="{Binding M6}" Width="*" MinWidth="104" ElementStyle="{StaticResource PoseCellText}" />
+                                <DataGridTextColumn Header="이동 (ms)" Binding="{Binding MoveMs}" Width="85">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource PoseCellText}">
+                                            <Setter Property="ToolTip" Value="더블클릭해서 이동 시간을 수정합니다. 그룹별 자세는 모터 실행 순서 창에서 그룹별 시간을 수정합니다." />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="대기 (ms)" Binding="{Binding WaitMs}" Width="85">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource PoseCellText}">
+                                            <Setter Property="ToolTip" Value="더블클릭해서 완료 후 대기 시간을 수정합니다. 그룹별 자세는 그룹별 시간을 수정합니다." />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock x:Name="EmptyPoseText" Text="기어 중심을 선택하고 위치를 추가하세요."
+                                   Style="{StaticResource MutedText}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Margin="0,23,0,0" IsHitTestVisible="False" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border x:Name="TeachingCommands" Grid.Row="2" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+            <Grid Margin="14,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="RecordButton" Content="현재 자세 기록" Height="34" MinWidth="134"
+                        VerticalAlignment="Center" Style="{StaticResource PrimaryButton}" Click="Record_Click"
+                        ToolTip="최신 장비 명령 상태를 현재 목록에 추가합니다." />
+                <Grid Grid.Column="1" Margin="9,0,9,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="21" />
+                        <RowDefinition Height="28" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="ActionSummaryText" Style="{StaticResource MutedText}" FontWeight="SemiBold" />
+                    <ComboBox x:Name="PoseNameBox" Grid.Row="1" IsEditable="True" IsTextSearchEnabled="False" Padding="6,0"
+                              AutomationProperties.Name="기록할 자세 이름"
+                              ToolTip="추천 이름을 고르거나 자세 이름을 입력하세요. 비우면 자세 번호로 기록합니다." />
+                    <TextBlock Grid.Row="1" Text="자세 이름 (선택)" Margin="7,0,26,0" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding Text, ElementName=PoseNameBox}" Value="" />
+                                            <Condition Binding="{Binding IsKeyboardFocusWithin, ElementName=PoseNameBox}" Value="False" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="TestPoseButton" Content="선택 자세 시험" Height="34" MinWidth="114" Click="TestPose_Click" />
+                    <Button x:Name="RunListButton" Content="현재 목록 시험" Height="34" MinWidth="108"
+                            Margin="6,0,0,0" Click="RunList_Click" />
+                    <Button x:Name="RunCombinedButton" Content="전체 시험" Height="34" MinWidth="89"
+                            Margin="6,0,0,0" Click="RunCombined_Click" />
+                    <Button x:Name="RecoverButton" Content="정지 해제" Height="34" MinWidth="76" Margin="7,0,0,0"
+                            Click="Recover_Click" Visibility="Collapsed"
+                            ToolTip="정지 상태를 해제합니다. 모터 펄스와 자세는 유지합니다." />
+                    <Button x:Name="StopButton" Content="■  정지" Height="34" MinWidth="100" Margin="9,0,0,0"
+                            Style="{StaticResource StopButtonStyle}" Click="Stop_Click"
+                            ToolTip="현재 출력을 유지하며 정지합니다. 다시 조작하려면 정지 해제를 누르세요. 단축키 Esc" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <local:SupplyMonitor x:Name="MonitorPage" Grid.Row="0" Grid.RowSpan="3" Visibility="Collapsed" />
+        <Border Grid.Row="3" Background="{StaticResource Subtle}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+            <Grid Margin="14,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="MotorStateText" Text="연결 대기" Style="{StaticResource MutedText}"
+                           FontWeight="SemiBold" MaxWidth="515" Margin="0,0,10,0" />
+                <TextBlock x:Name="FeedbackText" Grid.Column="1" Text="연결 모드를 선택하고 연결을 누르세요."
+                           Style="{StaticResource MutedText}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock x:Name="CameraWarningText" Grid.Column="2" Style="{StaticResource MutedText}"
+                           Foreground="{StaticResource Amber}" MaxWidth="322" Margin="10,0,0,0" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
